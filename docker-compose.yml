@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: scouitq-postgres
+    environment:
+      POSTGRES_DB: scouitq_db
+      POSTGRES_USER: scouitq_user
+      POSTGRES_PASSWORD: scouitq_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - scouitq-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scouitq_user -d scouitq_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: scouitq-backend
+    environment:
+      DATABASE_URL: postgresql://scouitq_user:scouitq_password@postgres:5432/scouitq_db
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      NODE_ENV: development
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - scouitq-network
+    command: sh -c "npm install && npx prisma generate && npm start"
+
+  frontend:
+    build: ./frontend
+    container_name: scouitq-frontend
+    environment:
+      REACT_APP_API_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - scouitq-network
+    command: sh -c "npm install && npm start"
+
+volumes:
+  postgres_data:
+
+networks:
+  scouitq-network:
+    driver: bridge

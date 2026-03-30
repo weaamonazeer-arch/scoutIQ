@@ -1,0 +1,32 @@
+{
+  "name": "scoutiq-backend",
+  "version": "1.0.0",
+  "description": "ScoutIQ Backend - Esports Talent Scouting Platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed": "node prisma/seed.js"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.0.0",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "@prisma/client": "^5.2.0",
+    "prisma": "^5.2.0",
+    "express-validator": "^7.0.1",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["esports", "scouting", "cs2", "talent"],
+  "author": "ScoutIQ Team",
+  "license": "MIT"
+}

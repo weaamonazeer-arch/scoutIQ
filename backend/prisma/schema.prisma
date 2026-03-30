@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("passwordhash")
+  role         Role     @default(PLAYER)
+  createdAt    DateTime @default(now()) @map("createdat")
+  updatedAt    DateTime @updatedAt @map("updatedat")
+
+  player        Player?        @relation
+  clubShortlist ClubShortlist[]
+
+  @@map("users")
+}
+
+model Player {
+  id         String   @id @default(cuid())
+  userId     String   @unique @map("userid")
+  nickname   String
+  fullName   String?  @map("fullname")
+  age        Int?
+  nationality String?
+  country    String?
+  city       String?
+  role       String?
+  steamId    String?  @map("steamid")
+  createdAt  DateTime @default(now()) @map("createdat")
+  updatedAt  DateTime @updatedAt @map("updatedat")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  matches Match[]
+  clubShortlist ClubShortlist[]
+
+  @@map("players")
+}
+
+model Match {
+  id                 String   @id @default(cuid())
+  playerId           String   @map("playerid")
+  matchDate          DateTime @default(now()) @map("matchdate")
+  kills              Int      @default(0)
+  deaths             Int      @default(0)
+  assists            Int      @default(0)
+  adr                Float    @default(0.0)
+  headshotPercent    Float    @default(0.0) @map("headshotpercent")
+  winRate            Float    @default(0.0) @map("winrate")
+  clutchWinRate      Float    @default(0.0) @map("clutchwinrate")
+  entrySuccessRate   Float    @default(0.0) @map("entrysuccessrate")
+  utilityDamage      Float    @default(0.0) @map("utilitydamage")
+  quitRate           Float    @default(0.0) @map("quitrate")
+  tiltIndex          Float    @default(0.0) @map("tiltindex")
+  skillScore         Float    @default(0.0) @map("skillscore")
+  consistencyScore   Float    @default(0.0) @map("consistencyscore")
+  disciplineScore    Float    @default(0.0) @map("disciplinescore")
+  improvementScore   Float    @default(0.0) @map("improvementscore")
+  createdAt          DateTime @default(now()) @map("createdat")
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@map("matches")
+}
+
+model ClubShortlist {
+  id          String   @id @default(cuid())
+  clubUserId  String   @map("clubuserid")
+  playerId    String   @map("playerid")
+  note        String?
+  createdAt   DateTime @default(now()) @map("createdat")
+
+  clubUser User @relation(fields: [clubUserId], references: [id], onDelete: Cascade)
+  player   Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([clubUserId, playerId])
+  @@map("club_shortlist")
+}
+
+enum Role {
+  PLAYER
+  CLUB
+}
